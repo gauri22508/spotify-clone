@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API</title>
+    <style>
+        h1 {
+            color: purple;
+        }
+
+        .button {
+            font-size: large;
+            font-weight: 400;
+        }
+
+        #quote-box {
+            height: auto;
+            width: 600px;
+            border: 8px solid black;
+            margin-top: 50px;
+            background-color: rgb(208, 167, 208);
+            margin-left: 30px;
+            padding-bottom: 30px;
+            justify-content: center;
+            text-align: center;
+        }
+    </style>
+</head>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<body>
+    <div id="quote-box">
+        <h1> Quotes session...</h1>
+        <p id="quote"> Click the button to get a quote.....</p>
+        <p id="author"></p>
+        <button class="button" id="new">New Quote</button>
+        <button onclick="copyQuote()" class="button" id="author">Copy Quote</button>
+    </div>
+
+    <script>
+        let btn = document.querySelector("#new");
+        btn.addEventListener("click", async () => {
+            let quote = await getQuotes();
+            console.log(quote);
+            let p = document.querySelector("#quote");
+            let a = document.querySelector("#author");
+            p.innerText = quote;
+            a.innerText = `- ${author}`;
+        })
+
+
+        //let url = "https://api.quotable.io/random";
+        let url = "https://zenquotes.io/api/random";
+
+        async function getQuotes() {
+            try {
+                let res = await axios.get(url);
+                return {
+                    content: res.data.content,
+                    author: res.data.author
+
+                };
+            }
+            catch (e) {
+                console.log("error- ", e);
+                return {
+                    content: "No quote found",
+                    author: ""
+                };
+            }
+        }
+        function copyQuote() {
+            let text = document.getElementById("quote").innerText;
+            let author = document.getElementById("author").innerText;
+            let fullText = text + " " + author;
+            navigator.clipboard.writeText(fullText).then(() => {
+                alert("Quote copied to clipboard");
+            });
+        }
+    </script>
+</body>
+
+</html>
